@@ -1,5 +1,4 @@
 /* Game rules: states, levels, score, lives and win or lose checks. */
-/* Game rules: states, levels, score, lives and win or lose checks. */
 #include "game.h"
 #include "config.h"
 
@@ -89,13 +88,17 @@ static void handle_crash(Game *g){
 
 /* Food needed to clear a level. Bigger maps need more. */
 int game_food_goal(const Game *g){
-    /* TODO 1: area / FOOD_AREA, but not below MIN_FOOD_GOAL
-       and not above MAX_FOOD_GOAL */
+    int k = g->map.height*g->map.width / FOOD_AREA;
+    if(k < MIN_FOOD_GOAL) k = MIN_FOOD_GOAL;
+    if(k > MAX_FOOD_GOAL) k = MAX_FOOD_GOAL;
+    return k;
 }
 
 /* The last level wins the game, the others wait for the next level. */
 static void clear_level(Game *g){
-    /* TODO 2: STATE_WIN if g->level == LEVEL_COUNT, otherwise STATE_LEVEL_CLEAR */
+    if(g->level == LEVEL_COUNT)g->state = STATE_WIN;
+    else g->state = STATE_LEVEL_CLEAR;
+    return;
 }
 
 /* Score, booster and new food after the head entered a food cell. */
@@ -143,16 +146,17 @@ float game_step_time(const Game *g){
 void game_update(Game *g,const GameInput *in,float dt){
     bool pressed = in->dir.y != 0 || in->dir.x != 0;
     if(in->enter){
-        /* TODO 3: GAME_OVER or WIN -> new_run(g)
-                   LEVEL_CLEAR      -> level + 1, then begin_level(g) */
+        if(g->state==STATE_GAME_OVER || g->state==STATE_WIN) new_run(g);
+        if(g->state==STATE_LEVEL_CLEAR){
+            g->level+=1; 
+            begin_level(g);
+        }
     }
     if(g->state == STATE_READY && pressed) g->state = STATE_PLAYING;
     if(g->state != STATE_PLAYING) return;
 
     if(pressed) game_turn(g,in->dir);
     booster_update(&g->booster,dt);
-    /* TODO 1: add dt to step_timer. When it reaches game_step_time(g),
-       set it back to 0 and call game_step(g) */
     g->step_timer += dt;
     if(g->step_timer >= game_step_time(g)){
         g->step_timer = 0;
