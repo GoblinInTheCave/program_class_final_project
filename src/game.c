@@ -3,16 +3,31 @@
 #include "game.h"
 #include "config.h"
 
+/* Put the snake at the start and wait for a key. */
+static void ready_snake(Game *g){
+    snake_reset(&g->snake, map_start_head(&g->map));
+    booster_reset(&g->booster);
+    g->turn_count = 0;
+    g->step_timer = 0;
+    g->state = STATE_READY;
+}
+
 /* Set up the map, snake and food for the current level. */
 static void begin_level(Game *g){
     int area = g->map.width * g->map.height;
     map_clear(&g->map);
     map_place_obstacles(&g->map, area*OBSTACLE_PERCENT*(g->level-1)/100);
-    snake_reset(&g->snake, map_start_head(&g->map));
-    booster_reset(&g->booster);
+    ready_snake(g);
     map_place_food(&g->map, &g->snake);
     g->food_eaten = 0;
-    g->state = STATE_READY;
+}
+
+/* Start again from level 1 on the same map size. */
+static void new_run(Game *g){
+    g->level = 1;
+    g->score = 0;
+    g->lives = START_LIVES;
+    begin_level(g);
 }
 
 bool game_start(Game *g,int width,int height){
@@ -21,11 +36,7 @@ bool game_start(Game *g,int width,int height){
         map_free(&g->map);
         return false;
     }
-    g->level = 1;
-    g->score = 0;
-    g->lives = START_LIVES;
-    g->step_timer = 0;
-    begin_level(g);
+    new_run(g);
     return true;
 }
 
@@ -34,11 +45,15 @@ void game_free(Game *g){
     map_free(&g->map);
 }
 
-/* Change direction. Turning straight back is ignored. */
+/* Remember a turn. Reverse turns and repeated keys are ignored. */
 void game_turn(Game *g,Point dir){
-    if(g->snake.dir.x == -dir.x && g->snake.dir.y == -dir.y) return;
-    g->snake.dir.x = dir.x;
-    g->snake.dir.y = dir.y;
+    if(g->turn_count == TURN_QUEUE_SIZE) return;     /* queue is full */
+
+    Point last = g->snake.dir;
+    if(g->turn_count != 0) last = g->turns[g->turn_count-1];
+    if((dir.x == last.x && dir.y == last.y) || (dir.x == -last.x && dir.y == -last.y)) return;
+    g->turn_count++;
+    g->turns[g->turn_count-1] = dir;
 }
 
 /* True if moving the head to p is a crash. */
@@ -68,10 +83,8 @@ static void handle_crash(Game *g){
         g->state = STATE_GAME_OVER;
         return;
     }
-    snake_reset(&g->snake, map_start_head(&g->map));
-    booster_reset(&g->booster);
+    ready_snake(g);
     move_covered_food(g);
-    g->state = STATE_READY;
 }
 
 /* Score, booster and new food after the head entered a food cell. */
@@ -87,6 +100,13 @@ static void eat_food(Game *g,CellType food){
 /* Move the snake by one cell and apply the rules. */
 void game_step(Game *g){
     Snake *s = &g->snake;
+    if(g->turn_count > 0){
+        s->dir = g->turns[0];
+        for(int i=0;i<g->turn_count-1;i++){
+            g->turns[i] = g->turns[i+1];
+        }
+        g->turn_count--;
+    }
     Point next = {s->body[0].y + s->dir.y, s->body[0].x + s->dir.x};
     if(is_crash(g,next)){
         handle_crash(g);
@@ -108,12 +128,13 @@ float game_step_time(const Game *g){
 }
 
 /* Run the game for one frame. dt is the time since the last frame. */
-void game_update(Game *g,Point dir,float dt){
-    bool pressed = dir.y != 0 || dir.x != 0;
+void game_update(Game *g,const GameInput *in,float dt){
+    bool pressed = in->dir.y != 0 || in->dir.x != 0;
+    if(g->state == STATE_GAME_OVER && in->enter) new_run(g);
     if(g->state == STATE_READY && pressed) g->state = STATE_PLAYING;
     if(g->state != STATE_PLAYING) return;
 
-    if(pressed) game_turn(g,dir);
+    if(pressed) game_turn(g,in->dir);
     booster_update(&g->booster,dt);
     /* TODO 1: add dt to step_timer. When it reaches game_step_time(g),
        set it back to 0 and call game_step(g) */

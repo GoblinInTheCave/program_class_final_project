@@ -15,6 +15,13 @@ static Point read_direction(void){
     return (Point){0, 0};
 }
 
+static GameInput read_input(void){
+    GameInput in;
+    in.dir = read_direction();
+    in.enter = IsKeyPressed(KEY_ENTER);
+    return in;
+}
+
 int main(void){
     Game game;
     srand((unsigned)time(NULL));
@@ -23,7 +30,9 @@ int main(void){
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Snake");
     SetTargetFPS(60);
     while(!WindowShouldClose()){
-        game_update(&game, read_direction(), GetFrameTime());
+        GameInput in = read_input();
+        game_update(&game, &in, GetFrameTime());
+        
         render_game(&game);
     }
     CloseWindow();

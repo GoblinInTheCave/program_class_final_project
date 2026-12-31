@@ -18,6 +18,7 @@
 #define WINDOW_WIDTH 1024
 #define WINDOW_HEIGHT 720
 #define HUD_HEIGHT 72             /* top bar with score and lives */
+#define TURN_QUEUE_SIZE 2         /* turns remembered between steps */
 
 #endif
 

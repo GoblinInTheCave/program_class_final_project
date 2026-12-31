@@ -5,6 +5,7 @@
 #include "map.h"
 #include "snake.h"
 #include "booster.h"
+#include "config.h"
 
 typedef enum {
     STATE_MENU, STATE_READY, STATE_PLAYING, STATE_PAUSED,
@@ -12,12 +13,21 @@ typedef enum {
 } GameState;
 
 typedef struct {
+    Point dir;     /* {0, 0} if no direction key */
+    bool enter;
+} GameInput;
+
+typedef struct {
     GameState state;
     Map map;
     Snake snake;
     BoosterState booster;
     int level, food_eaten, score, lives;
+    
     float step_timer;    /* seconds since the last step */
+    
+    Point turns[TURN_QUEUE_SIZE];   /* turns waiting to be used */
+    int turn_count;
 } Game;
 
 bool game_start(Game *g,int width,int height);   /* false if malloc fails */
@@ -25,6 +35,6 @@ void game_turn(Game *g,Point dir);
 void game_step(Game *g);
 void game_free(Game *g);
 float game_step_time(const Game *g);
-void game_update(Game *g,Point dir,float dt);    /* call once per frame */
+void game_update(Game *g,const GameInput *in,float dt);    /* call once per frame */
 
 #endif
