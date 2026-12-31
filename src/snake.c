@@ -19,7 +19,7 @@ void snake_reset(Snake *s, Point head){
 }
 void snake_step(Snake *s, bool grew){
     s->old_tail = s->body[s->length-1];
-    if(grew) s->length++;
+    if(grew && s->length<s->capacity) s->length++;
     for(int i=s->length-1;i>=1;i--){
         s->body[i] = s->body[i-1];
     }
@@ -29,4 +29,10 @@ void snake_step(Snake *s, bool grew){
 void snake_free(Snake *s){
     free(s->body);
     s->body = NULL;
+}
+bool snake_contains(const Snake *s, Point p) {
+    for(int i=0;i<s->length;i++){
+        if(s->body[i].x == p.x && s->body[i].y == p.y) return true;
+    }
+    return false;
 }
