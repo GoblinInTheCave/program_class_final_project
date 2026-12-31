@@ -2,8 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-#include "snake.h"
-#include "map.h"
+#include "game.h"
 
 static char cell_char(CellType c) {
     switch (c) {
@@ -25,24 +24,36 @@ static void print_game(const Map *m, const Snake *s) {
     printf("\n");
 }
 
+static Point key_to_dir(char key) {
+    switch (key) {
+        case 'w': return (Point){-1, 0};
+        case 's': return (Point){1, 0};
+        case 'a': return (Point){0, -1};
+        case 'd': return (Point){0, 1};
+        default:  return (Point){0, 0};
+    }
+}
+
 int main(void) {
-    Map map;
-    Snake snake;
+    Game game;
+    char key;
     srand((unsigned)time(NULL));
-    if (!map_init(&map, 8, 5)) return 1;
-    if (!snake_init(&snake, 8 * 5)) return 1;
+    if (!game_start(&game, 8, 5)) return 1;
 
-    map_place_obstacles(&map, 5);           /* 5 obstacles and one food */
-    snake_reset(&snake, map_start_head(&map));
-    map_place_food(&map, &snake);
-    print_game(&map, &snake);
+    while (game.state != STATE_GAME_OVER) {
+        print_game(&game.map, &game.snake);
+        printf("score %d  lives %d  length %d  booster %d\n",
+               game.score, game.lives, game.snake.length, game.booster.last);
+        printf("w/a/s/d, q to quit: ");
+        if (scanf(" %c", &key) != 1 || key == 'q') break;
 
-    map_clear(&map);                        /* too many: only the start zone stays empty */
-    map_place_obstacles(&map, 100);
-    print_game(&map, &snake);
-    printf("tail cell empty: %d\n", map.cells[2][2] == CELL_EMPTY);
+        Point dir = key_to_dir(key);
+        if (dir.y == 0 && dir.x == 0) continue;   /* not a direction key */
+        game_turn(&game, dir);
+        game_step(&game);
+    }
+    printf("Game over, score %d\n", game.score);
 
-    snake_free(&snake);
-    map_free(&map);
+    game_free(&game);
     return 0;
 }

@@ -5,6 +5,13 @@
 #define SNAKE_START_LENGTH 3
 #define MYSTERY_PERCENT 30     /* chance that a food is a mystery food */
 #define START_CLEAR_AHEAD 2     /* empty cells in front of the starting snake */
+#define START_LIVES 1
+#define MAX_LIVES 3
+#define POINTS_PER_FOOD 10       /* multiplied by the level */
+#define OBSTACLE_PERCENT 4       /* added for every level after the first */
+#define SPEED_FACTOR 0.6f        /* step time is multiplied by this */
+#define SPEED_SECONDS 5.0f
+#define SHRINK_SEGMENTS 3
 
 #endif
 
