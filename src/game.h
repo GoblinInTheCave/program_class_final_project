@@ -36,5 +36,6 @@ void game_step(Game *g);
 void game_free(Game *g);
 float game_step_time(const Game *g);
 void game_update(Game *g,const GameInput *in,float dt);    /* call once per frame */
+int game_food_goal(const Game *g);               /* food needed in this level */
 
 #endif

@@ -87,14 +87,26 @@ static void handle_crash(Game *g){
     move_covered_food(g);
 }
 
+/* Food needed to clear a level. Bigger maps need more. */
+int game_food_goal(const Game *g){
+    /* TODO 1: area / FOOD_AREA, but not below MIN_FOOD_GOAL
+       and not above MAX_FOOD_GOAL */
+}
+
+/* The last level wins the game, the others wait for the next level. */
+static void clear_level(Game *g){
+    /* TODO 2: STATE_WIN if g->level == LEVEL_COUNT, otherwise STATE_LEVEL_CLEAR */
+}
+
 /* Score, booster and new food after the head entered a food cell. */
-static void eat_food(Game *g,CellType food){
+static void eat_food(Game *g,CellType food){    
     g->food_eaten++;
     g->score += POINTS_PER_FOOD * g->level;
     if(food == CELL_MYSTERY){
         booster_apply(&g->booster, booster_roll(), &g->snake, &g->lives);
     }
-    map_place_food(&g->map, &g->snake);
+    bool placed = map_place_food(&g->map, &g->snake);
+    if(g->food_eaten >= game_food_goal(g) || !placed) clear_level(g);
 }
 
 /* Move the snake by one cell and apply the rules. */
@@ -130,7 +142,10 @@ float game_step_time(const Game *g){
 /* Run the game for one frame. dt is the time since the last frame. */
 void game_update(Game *g,const GameInput *in,float dt){
     bool pressed = in->dir.y != 0 || in->dir.x != 0;
-    if(g->state == STATE_GAME_OVER && in->enter) new_run(g);
+    if(in->enter){
+        /* TODO 3: GAME_OVER or WIN -> new_run(g)
+                   LEVEL_CLEAR      -> level + 1, then begin_level(g) */
+    }
     if(g->state == STATE_READY && pressed) g->state = STATE_PLAYING;
     if(g->state != STATE_PLAYING) return;
 

@@ -20,5 +20,10 @@
 #define HUD_HEIGHT 72             /* top bar with score and lives */
 #define TURN_QUEUE_SIZE 2         /* turns remembered between steps */
 
+#define LEVEL_COUNT 3
+#define FOOD_AREA 10              /* one food for every 10 cells */
+#define MIN_FOOD_GOAL 3
+#define MAX_FOOD_GOAL 10
+
 #endif
 

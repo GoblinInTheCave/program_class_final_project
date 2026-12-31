@@ -55,8 +55,8 @@ static void draw_snake(const Snake *s,View v){
 
 static void draw_hud(const Game *g){
     DrawText(TextFormat("SCORE %d", g->score), 24, 22, 30, RAYWHITE);
-    DrawText(TextFormat("LEVEL %d", g->level), 300, 22, 30, RAYWHITE);
-    DrawText(TextFormat("LIVES %d", g->lives), 520, 22, 30, RAYWHITE);
+    DrawText(TextFormat("LEVEL %d  FOOD %d/%d", g->level, g->food_eaten, game_food_goal(g)), 220, 22, 30, RAYWHITE);
+    DrawText(TextFormat("LIVES %d", g->lives), 600, 22, 30, RAYWHITE);
     if(g->booster.speed_left > 0){
         DrawText(TextFormat("SPEED %.1f", g->booster.speed_left), 760, 22, 30, GOLD);
     }
@@ -74,6 +74,8 @@ void render_game(const Game *g){
     draw_snake(&g->snake, v);
     draw_hud(g);
     if(g->state == STATE_READY) draw_center_text("PRESS W A S D TO START", 340, 40, RAYWHITE);
+    if(g->state == STATE_LEVEL_CLEAR) draw_center_text("LEVEL CLEAR - PRESS ENTER", 340, 40, GOLD);
+    if(g->state == STATE_WIN) draw_center_text("YOU WIN!", 330, 60, GOLD);
     if(g->state == STATE_GAME_OVER) draw_center_text("GAME OVER", 330, 60, RAYWHITE);
     EndDrawing();
 }
