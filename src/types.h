@@ -5,7 +5,7 @@
 #include <stdbool.h>
 
 typedef struct {
-    int x,y;
+    int y,x;    /* {y, x}, same order as cells[y][x] */
 } Point;
 
 #endif

@@ -1,6 +1,7 @@
 /* Map grid: malloc and free, obstacles and food placement. */
 #include <stdlib.h>
 #include "map.h"
+#include "config.h"
 
 bool map_init(Map *m,int w,int h){
     m->width = w;
@@ -10,7 +11,7 @@ bool map_init(Map *m,int w,int h){
     for(int i=0;i<h;i++){
         m->cells[i] = malloc(w*sizeof(CellType));
         if(m->cells[i] == NULL) {
-            m->height = i;      // 只有前 i 列配置成功
+            m->height = i;      /* only the first i rows were allocated */
             map_free(m);        
             return false;
         }
@@ -37,16 +38,75 @@ void map_free(Map *m){
     m->cells = NULL;
 }
 
-/*
-typedef enum {
-    CELL_EMPTY,
-    CELL_OBSTACLE,
-    CELL_FOOD,
-    CELL_MYSTERY
-}CellType;
+/* A cell is free if it is empty and not covered by the snake. */
+static bool cell_is_free(const Map *m,const Snake *s,int y,int x){
+    Point p = {y,x};
+    return m->cells[y][x] == CELL_EMPTY && !snake_contains(s,p);
+}
 
-typedef struct {
-    int width,height;
-    CellType **cells;
-}Map;
-*/
+/* Put one food on a random free cell. Returns false if the map is full. */
+bool map_place_food(Map *m,const Snake *s){
+    int cnt = 0;
+    for(int i=0;i<m->height;i++){
+        for(int j=0;j<m->width;j++){
+            if(cell_is_free(m,s,i,j))cnt++;
+        }
+    }
+    if(cnt == 0) return false;
+    int tgt = rand()%cnt;
+    for(int i=0;i<m->height;i++){
+        for(int j=0;j<m->width;j++){
+            if(cell_is_free(m,s,i,j)){
+                if(tgt == 0){
+                    m->cells[i][j] = (rand()%100 < MYSTERY_PERCENT) ? CELL_MYSTERY : CELL_FOOD;
+                    return true;
+                }else{
+                    tgt--;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+/* The snake starts with its head at the center of the map. */
+Point map_start_head(const Map *m){
+    return (Point){m->height/2,m->width/2};
+}
+
+/* The start zone is the starting snake plus the cells in front of it. */
+static bool in_start_zone(const Map *m,int y,int x){
+    Point head = map_start_head(m);
+    return y==head.y && x>=head.x-SNAKE_START_LENGTH+1 && x<=head.x+START_CLEAR_AHEAD;
+}
+
+/* Put one obstacle on a random cell. Returns false if there is no room. */
+static bool place_one_obstacle(Map *m){
+    int cnt = 0;
+    for(int i=0;i<m->height;i++){
+        for(int j=0;j<m->width;j++){
+            if(m->cells[i][j] == CELL_EMPTY && !in_start_zone(m,i,j))cnt++;
+        }
+    }
+    if(cnt == 0) return false;
+    int tgt = rand()%cnt;
+    for(int i=0;i<m->height;i++){
+        for(int j=0;j<m->width;j++){
+            if(m->cells[i][j] == CELL_EMPTY && !in_start_zone(m,i,j)){
+                if(tgt == 0){
+                    m->cells[i][j] = CELL_OBSTACLE;
+                    return true;
+                }else{
+                    tgt--;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+void map_place_obstacles(Map *m,int count){
+    for(int i=0;i<count;i++){
+        if(!place_one_obstacle(m)) return;
+    }
+}

@@ -3,6 +3,7 @@
 #define MAP_H
 
 #include "types.h"
+#include "snake.h"
 
 typedef enum {
     CELL_EMPTY,
@@ -19,6 +20,10 @@ typedef struct {
 bool map_init(Map *m,int w,int h);
 void map_clear(Map *m);
 bool map_inside(Map *m,Point p);
+bool map_place_food(Map *m,const Snake *s);
 void map_free(Map *m);
+
+Point map_start_head(const Map *m);
+void map_place_obstacles(Map *m,int count);
 
 #endif

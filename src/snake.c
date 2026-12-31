@@ -11,9 +11,9 @@ bool snake_init(Snake *s,int capacity){
 }
 void snake_reset(Snake *s, Point head){
     s->length = SNAKE_START_LENGTH;
-    s->dir = (Point){1,0};
+    s->dir = (Point){0,1};
     for(int i=0;i<s->length;i++){
-        s->body[i] = (Point){head.x - i,head.y};
+        s->body[i] = (Point){head.y,head.x - i};
     }
     s->old_tail = s->body[s->length-1];
 }
@@ -35,4 +35,10 @@ bool snake_contains(const Snake *s, Point p) {
         if(s->body[i].x == p.x && s->body[i].y == p.y) return true;
     }
     return false;
+}
+void snake_shrink(Snake *s, int count){
+    s->length -= count;
+    if(s->length < SNAKE_START_LENGTH){
+        s->length = SNAKE_START_LENGTH;
+    }
 }
