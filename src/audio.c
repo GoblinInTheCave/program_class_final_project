@@ -23,6 +23,18 @@ void audio_init(AudioState *a)
     a->music       = LoadMusicStream("assets/music.ogg");
 
     a->music.looping = true;
+    /*
+     * AI-assisted: Added relative volume balancing in audio_init.
+     * Purpose: Lower BGM and louder SFX so crash and win stand out at 1.0f without clipping.
+     * Verification: Pending recompilation and manual listening test via test_audio.exe.
+     */
+    SetMusicVolume(a->music, 0.2f);
+    SetSoundVolume(a->eat, 0.6f);
+    SetSoundVolume(a->booster, 0.65f);
+    SetSoundVolume(a->level_clear, 0.7f);
+    SetSoundVolume(a->crash, 1.0f);
+    SetSoundVolume(a->win, 1.0f);
+
     PlayMusicStream(a->music);
     a->loaded = 1;
 }
