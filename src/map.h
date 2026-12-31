@@ -19,7 +19,7 @@ typedef struct {
 
 bool map_init(Map *m,int w,int h);
 void map_clear(Map *m);
-bool map_inside(Map *m,Point p);
+bool map_inside(const Map *m,Point p);
 bool map_place_food(Map *m,const Snake *s);
 void map_free(Map *m);
 

@@ -26,7 +26,7 @@ void map_clear(Map *m){
         }
     }
 }
-bool map_inside(Map *m,Point p){
+bool map_inside(const Map *m,Point p){
     if(p.y<=m->height-1 && p.y>=0 && p.x<=m->width-1 && p.x>=0) return true;
     return false;
 }
@@ -69,15 +69,41 @@ bool map_place_food(Map *m,const Snake *s){
     return false;
 }
 
-/* The snake starts with its head at the center of the map. */
-Point map_start_head(const Map *m){
-    return (Point){m->height/2,m->width/2};
-}
-
 /* The start zone is the starting snake plus the cells in front of it. */
 static bool in_start_zone(const Map *m,int y,int x){
     Point head = map_start_head(m);
     return y==head.y && x>=head.x-SNAKE_START_LENGTH+1 && x<=head.x+START_CLEAR_AHEAD;
+}
+
+/* Count the open cells that can be reached from (y, x). */
+static int flood(const Map *m,bool *visited,int y,int x){
+    if(!map_inside(m,(Point){y,x})) return 0;
+    if(m->cells[y][x] == CELL_OBSTACLE || visited[y*m->width + x]) return 0;
+    visited[y*m->width + x] = true;
+    return 1 + flood(m,visited,y+1,x) + flood(m,visited,y-1,x) + flood(m,visited,y,x+1) + flood(m,visited,y,x-1);
+}
+
+/* True if every open cell can be reached from the start. */
+static bool map_is_connected(const Map *m){
+    bool *visited = calloc(m->width*m->height,sizeof(bool));
+    if(visited == NULL) return false;
+
+    int open = 0;
+    for(int i=0;i<m->height;i++){
+        for(int j=0;j<m->width;j++){
+            if(m->cells[i][j] != CELL_OBSTACLE) open++;
+        }
+    }
+
+    Point head = map_start_head(m);
+    int reached = flood(m,visited,head.y,head.x);
+    free(visited);
+    return reached == open;
+}
+
+/* The snake starts with its head at the center of the map. */
+Point map_start_head(const Map *m){
+    return (Point){m->height/2,m->width/2};
 }
 
 /* Put one obstacle on a random cell. Returns false if there is no room. */
@@ -95,6 +121,7 @@ static bool place_one_obstacle(Map *m){
             if(m->cells[i][j] == CELL_EMPTY && !in_start_zone(m,i,j)){
                 if(tgt == 0){
                     m->cells[i][j] = CELL_OBSTACLE;
+                    if(!map_is_connected(m)) m->cells[i][j] = CELL_EMPTY;  
                     return true;
                 }else{
                     tgt--;
@@ -102,6 +129,7 @@ static bool place_one_obstacle(Map *m){
             }
         }
     }
+    
     return false;
 }
 
