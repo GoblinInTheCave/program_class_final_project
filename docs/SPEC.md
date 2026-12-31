@@ -162,14 +162,14 @@ All source files are in `src/`.
 
 /* ===== types.h ===== */
 #include <stdbool.h>
-typedef struct { int x, y; } Point;
+typedef struct { int y, x; } Point;   /* {y, x}, same order as cells[y][x]; (0, 0) is top left */
 
 /* ===== snake.h ===== */
 typedef struct {
     Point *body;          /* malloc'd array, body[0] is the head */
     int length;
     int capacity;         /* width * height of the map */
-    Point dir;            /* current direction, e.g. {1, 0} is right */
+    Point dir;            /* current direction, {y, x}, e.g. {0, 1} is right */
     Point old_tail;       /* tail before the last step, for smooth drawing */
 } Snake;
 
