@@ -24,6 +24,7 @@ bool game_start(Game *g,int width,int height){
     g->level = 1;
     g->score = 0;
     g->lives = START_LIVES;
+    g->step_timer = 0;
     begin_level(g);
     return true;
 }
@@ -97,5 +98,28 @@ void game_step(Game *g){
     if(ate){
         g->map.cells[next.y][next.x] = CELL_EMPTY;
         eat_food(g,cell);
+    }
+}
+
+/* Seconds per step: faster in later levels and with the speed booster. */
+float game_step_time(const Game *g){
+    float base = BASE_STEP_TIME - STEP_TIME_PER_LEVEL * (g->level - 1);
+    return base * booster_step_factor(&g->booster);
+}
+
+/* Run the game for one frame. dt is the time since the last frame. */
+void game_update(Game *g,Point dir,float dt){
+    bool pressed = dir.y != 0 || dir.x != 0;
+    if(g->state == STATE_READY && pressed) g->state = STATE_PLAYING;
+    if(g->state != STATE_PLAYING) return;
+
+    if(pressed) game_turn(g,dir);
+    booster_update(&g->booster,dt);
+    /* TODO 1: add dt to step_timer. When it reaches game_step_time(g),
+       set it back to 0 and call game_step(g) */
+    g->step_timer += dt;
+    if(g->step_timer >= game_step_time(g)){
+        g->step_timer = 0;
+        game_step(g);
     }
 }

@@ -17,12 +17,14 @@ typedef struct {
     Snake snake;
     BoosterState booster;
     int level, food_eaten, score, lives;
+    float step_timer;    /* seconds since the last step */
 } Game;
 
 bool game_start(Game *g,int width,int height);   /* false if malloc fails */
 void game_turn(Game *g,Point dir);
 void game_step(Game *g);
 void game_free(Game *g);
-
+float game_step_time(const Game *g);
+void game_update(Game *g,Point dir,float dt);    /* call once per frame */
 
 #endif

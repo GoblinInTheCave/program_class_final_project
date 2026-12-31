@@ -13,5 +13,11 @@
 #define SPEED_SECONDS 5.0f
 #define SHRINK_SEGMENTS 3
 
+#define BASE_STEP_TIME 0.20f      /* seconds per step in level 1 */
+#define STEP_TIME_PER_LEVEL 0.04f /* every level is faster by this */
+#define WINDOW_WIDTH 1024
+#define WINDOW_HEIGHT 720
+#define HUD_HEIGHT 72             /* top bar with score and lives */
+
 #endif
 
