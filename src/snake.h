@@ -1,0 +1,1 @@
+/* Snake struct and function declarations. */
