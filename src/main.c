@@ -32,19 +32,15 @@ int main(void) {
     if (!map_init(&map, 8, 5)) return 1;
     if (!snake_init(&snake, 8 * 5)) return 1;
 
-    snake_reset(&snake, (Point){2, 2});
+    map_place_obstacles(&map, 5);           /* 5 obstacles and one food */
+    snake_reset(&snake, map_start_head(&map));
+    map_place_food(&map, &snake);
     print_game(&map, &snake);
 
-    snake_step(&snake, false);              /* move right */
-    snake.dir = (Point){1, 0};              /* turn down */
-    snake_step(&snake, true);               /* move and grow */
-    map_place_food(&map, &snake);           /* one food */
+    map_clear(&map);                        /* too many: only the start zone stays empty */
+    map_place_obstacles(&map, 100);
     print_game(&map, &snake);
-
-    int total = 1;                          /* fill the whole map */
-    while (map_place_food(&map, &snake)) total++;
-    print_game(&map, &snake);
-    printf("total = %d\n", total);
+    printf("tail cell empty: %d\n", map.cells[2][2] == CELL_EMPTY);
 
     snake_free(&snake);
     map_free(&map);

@@ -68,3 +68,45 @@ bool map_place_food(Map *m,const Snake *s){
     }
     return false;
 }
+
+/* The snake starts with its head at the center of the map. */
+Point map_start_head(const Map *m){
+    return (Point){m->height/2,m->width/2};
+}
+
+/* The start zone is the starting snake plus the cells in front of it. */
+static bool in_start_zone(const Map *m,int y,int x){
+    Point head = map_start_head(m);
+    return y==head.y && x>=head.x-SNAKE_START_LENGTH+1 && x<=head.x+START_CLEAR_AHEAD;
+}
+
+/* Put one obstacle on a random cell. Returns false if there is no room. */
+static bool place_one_obstacle(Map *m){
+    int cnt = 0;
+    for(int i=0;i<m->height;i++){
+        for(int j=0;j<m->width;j++){
+            if(m->cells[i][j] == CELL_EMPTY && !in_start_zone(m,i,j))cnt++;
+        }
+    }
+    if(cnt == 0) return false;
+    int tgt = rand()%cnt;
+    for(int i=0;i<m->height;i++){
+        for(int j=0;j<m->width;j++){
+            if(m->cells[i][j] == CELL_EMPTY && !in_start_zone(m,i,j)){
+                if(tgt == 0){
+                    m->cells[i][j] = CELL_OBSTACLE;
+                    return true;
+                }else{
+                    tgt--;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+void map_place_obstacles(Map *m,int count){
+    for(int i=0;i<count;i++){
+        if(!place_one_obstacle(m)) return;
+    }
+}

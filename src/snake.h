@@ -17,5 +17,6 @@ void snake_reset(Snake *s, Point head);
 bool snake_contains(const Snake *s, Point p);
 void snake_step(Snake *s, bool grew);
 void snake_free(Snake *s);
+void snake_shrink(Snake *s, int count);
 
 #endif
