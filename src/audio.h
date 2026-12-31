@@ -1,8 +1,6 @@
 /* Audio function declarations. */
 #ifndef AUDIO_H
 #define AUDIO_H
-#ifndef AUDIO_H
-#define AUDIO_H
 
 #include "raylib.h"
 
@@ -31,4 +29,3 @@ void audio_play_win(const AudioState *a);
 void audio_close(AudioState *a);
 
 #endif /* AUDIO_H */
-#endif

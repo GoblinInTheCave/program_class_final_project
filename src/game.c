@@ -87,12 +87,6 @@ static void eat_food(Game *g,CellType food){
 void game_step(Game *g){
     Snake *s = &g->snake;
     Point next = {s->body[0].y + s->dir.y, s->body[0].x + s->dir.x};
-    /* TODO 3:
-       a. if is_crash(g,next): handle_crash(g) and return
-       b. remember what is in the next cell (CellType cell)
-       c. ate = cell is CELL_FOOD or CELL_MYSTERY
-       d. snake_step(s,ate)
-       e. if ate: set that cell to CELL_EMPTY, then eat_food(g,cell) */
     if(is_crash(g,next)){
         handle_crash(g);
         return;

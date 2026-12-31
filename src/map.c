@@ -10,7 +10,7 @@ bool map_init(Map *m,int w,int h){
     if(m->cells == NULL) return false;
     for(int i=0;i<h;i++){
         m->cells[i] = malloc(w*sizeof(CellType));
-        if(m->cells[i] == NULL) {
+        if(m->cells[i] == NULL){
             m->height = i;      /* only the first i rows were allocated */
             map_free(m);        
             return false;
@@ -37,13 +37,11 @@ void map_free(Map *m){
     free(m->cells);
     m->cells = NULL;
 }
-
 /* A cell is free if it is empty and not covered by the snake. */
 static bool cell_is_free(const Map *m,const Snake *s,int y,int x){
     Point p = {y,x};
     return m->cells[y][x] == CELL_EMPTY && !snake_contains(s,p);
 }
-
 /* Put one food on a random free cell. Returns false if the map is full. */
 bool map_place_food(Map *m,const Snake *s){
     int cnt = 0;
@@ -68,13 +66,11 @@ bool map_place_food(Map *m,const Snake *s){
     }
     return false;
 }
-
 /* The start zone is the starting snake plus the cells in front of it. */
 static bool in_start_zone(const Map *m,int y,int x){
     Point head = map_start_head(m);
     return y==head.y && x>=head.x-SNAKE_START_LENGTH+1 && x<=head.x+START_CLEAR_AHEAD;
 }
-
 /* Count the open cells that can be reached from (y, x). */
 static int flood(const Map *m,bool *visited,int y,int x){
     if(!map_inside(m,(Point){y,x})) return 0;
@@ -82,7 +78,6 @@ static int flood(const Map *m,bool *visited,int y,int x){
     visited[y*m->width + x] = true;
     return 1 + flood(m,visited,y+1,x) + flood(m,visited,y-1,x) + flood(m,visited,y,x+1) + flood(m,visited,y,x-1);
 }
-
 /* True if every open cell can be reached from the start. */
 static bool map_is_connected(const Map *m){
     bool *visited = calloc(m->width*m->height,sizeof(bool));
@@ -100,12 +95,10 @@ static bool map_is_connected(const Map *m){
     free(visited);
     return reached == open;
 }
-
 /* The snake starts with its head at the center of the map. */
 Point map_start_head(const Map *m){
     return (Point){m->height/2,m->width/2};
 }
-
 /* Put one obstacle on a random cell. Returns false if there is no room. */
 static bool place_one_obstacle(Map *m){
     int cnt = 0;
