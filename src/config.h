@@ -2,7 +2,7 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
-#define SANKE_START_LENGTH 3
+#define SNAKE_START_LENGTH 3
 
 #endif
 

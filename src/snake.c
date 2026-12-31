@@ -6,11 +6,12 @@
 bool snake_init(Snake *s,int capacity){
     s->body = malloc(capacity*sizeof(Point));
     s->length = 0;
+    s->capacity = capacity;
     return s->body != NULL;
 }
 void snake_reset(Snake *s, Point head){
-    s->length = SANKE_START_LENGTH;
-    s->dir = (Point){0,1};
+    s->length = SNAKE_START_LENGTH;
+    s->dir = (Point){1,0};
     for(int i=0;i<s->length;i++){
         s->body[i] = (Point){head.x - i,head.y};
     }
