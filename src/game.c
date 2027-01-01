@@ -77,6 +77,7 @@ static void move_covered_food(Game *g){
 
 /* Lose a life, then restart the snake or end the game. */
 static void handle_crash(Game *g){
+    g->events.crash = true;
     g->lives--;
     if(g->lives <= 0){
         g->state = STATE_GAME_OVER;
@@ -96,8 +97,14 @@ int game_food_goal(const Game *g){
 
 /* The last level wins the game, the others wait for the next level. */
 static void clear_level(Game *g){
-    if(g->level == LEVEL_COUNT)g->state = STATE_WIN;
-    else g->state = STATE_LEVEL_CLEAR;
+    if(g->level == LEVEL_COUNT){
+        g->state = STATE_WIN;
+        g->events.win = true;
+    }
+    else{
+        g->state = STATE_LEVEL_CLEAR;
+        g->events.level_clear = true;
+    }
     return;
 }
 
@@ -107,6 +114,9 @@ static void eat_food(Game *g,CellType food){
     g->score += POINTS_PER_FOOD * g->level;
     if(food == CELL_MYSTERY){
         booster_apply(&g->booster, booster_roll(), &g->snake, &g->lives);
+        g->events.booster = true;
+    }else{
+        g->events.eat = true;
     }
     bool placed = map_place_food(&g->map, &g->snake);
     if(g->food_eaten >= game_food_goal(g) || !placed) clear_level(g);
@@ -192,6 +202,7 @@ static void update_playing(Game *g,const GameInput *in,float dt){
 /* Run the game for one frame. dt is the time since the last frame. */
 void game_update(Game *g,const GameInput *in,float dt){
     bool pressed = in->dir.y != 0 || in->dir.x != 0;
+    g->events = (GameEvents){0};
     switch(g->state){
         case STATE_MENU:
             update_menu(g,in);
@@ -207,7 +218,6 @@ void game_update(Game *g,const GameInput *in,float dt){
             else update_playing(g,in,dt);
             break;
         case STATE_PAUSED:
-            /* TODO 4: P goes back to STATE_PLAYING */
             if(in->pause) g->state = STATE_PLAYING;
             break;
         case STATE_LEVEL_CLEAR:

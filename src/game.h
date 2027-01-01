@@ -18,8 +18,14 @@ typedef struct {
     bool enter, backspace, tab, pause, yes, no;
 } GameInput;
 
+/* What happened in this frame. main uses it to play sounds. */
+typedef struct {
+    bool eat, booster, crash, level_clear, win;
+} GameEvents;
+
 typedef struct {
     GameState state;
+    GameEvents events;
     Map map;
     Snake snake;
     BoosterState booster;

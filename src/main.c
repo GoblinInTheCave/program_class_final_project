@@ -5,6 +5,7 @@
 #include "game.h"
 #include "render.h"
 #include "config.h"
+#include "audio.h"
 
 /* Direction key pressed in this frame, or {0, 0}. */
 static Point read_direction(void){
@@ -36,6 +37,15 @@ static GameInput read_input(void){
     return in;
 }
 
+/* Play one sound for everything that happened in this frame. */
+static void play_sounds(const AudioState *a,const GameEvents *e){
+    if(e->eat) audio_play_eat(a);
+    if(e->booster) audio_play_booster(a);
+    if(e->crash) audio_play_crash(a);
+    if(e->level_clear) audio_play_level_clear(a);
+    if(e->win) audio_play_win(a);
+}
+
 int main(){
     Game game;
     srand((unsigned)time(NULL));
@@ -43,11 +53,21 @@ int main(){
 
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Snake");
     SetTargetFPS(60);
+    AudioState audio;
+    audio_init(&audio);
+    bool muted = false;
     while(!WindowShouldClose() && game.state != STATE_GOODBYE){
         GameInput in = read_input();
         game_update(&game, &in, GetFrameTime());
+        play_sounds(&audio, &game.events);
+        audio_update(&audio);      /* keeps the music playing */
+        if(IsKeyPressed(KEY_M)){
+            muted = !muted;
+            SetMasterVolume(muted ? 0.0f : 1.0f);
+        }
         render_game(&game);
     }
+    audio_close(&audio);
     CloseWindow();
 
     game_free(&game);
