@@ -62,6 +62,27 @@ static void draw_sprite(const RenderAssets *a, View v, int y, int x, int index){
     Rectangle dst = { (float)(v.left + x * v.size), (float)(v.top + y * v.size), (float)v.size, (float)v.size };
     DrawTexturePro(a->sprites, src, dst, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
 }
+/*
+ * AI-assisted: Added rotated sprite helper and direction-to-angle conversion.
+ * Purpose: Rotate 8x8 snake sprites around the cell center without shifting out of grid.
+ * Verification: Pending integration into draw_snake and visual test in-game.
+ */
+static void draw_sprite_rot(const RenderAssets *a, View v, int y, int x, int index, float angle){
+    Rectangle src = { (float)(index * SPRITE_SIZE), 0.0f, (float)SPRITE_SIZE, (float)SPRITE_SIZE };
+    float half = v.size / 2.0f;
+    Rectangle dst = { (float)(v.left + x * v.size) + half, (float)(v.top + y * v.size) + half,
+                      (float)v.size, (float)v.size };
+    DrawTexturePro(a->sprites, src, dst, (Vector2){half, half}, angle, WHITE);
+}
+
+/* Base direction is right (0, 1) -> 0 deg, clockwise. */
+static float dir_angle(int dy, int dx){
+    if(dy == 0 && dx == 1)  return 0.0f;    /* right */
+    if(dy == 1 && dx == 0)  return 90.0f;   /* down */
+    if(dy == 0 && dx == -1) return 180.0f;  /* left */
+    if(dy == -1 && dx == 0) return 270.0f;  /* up */
+    return 0.0f;
+}
 
 static Color cell_color(CellType c){
     switch(c){
@@ -96,11 +117,48 @@ static void draw_map(const Map *m, View v, const RenderAssets *a){
     }
 }
 
-static void draw_snake(const Snake *s,View v){
-    /* TODO 3: draw_cell every body part, GREEN for the body and LIME for the head */
-    draw_cell(v,s->body[0].y,s->body[0].x,LIME);
-    for(int i=1;i<s->length;i++){
-        draw_cell(v,s->body[i].y,s->body[i].x,GREEN);
+/*
+ * AI-assisted: Replaced rectangle snake rendering with rotated sprite rendering.
+ * Purpose: Draw head, straight body, corners, and tail aligned with neighbor segments.
+ * Verification: Pending compilation and in-game movement/turning visual test.
+ */
+static float corner_angle(Point a, Point b){
+    bool up    = (a.y == -1 || b.y == -1);
+    bool down  = (a.y ==  1 || b.y ==  1);
+    bool left  = (a.x == -1 || b.x == -1);
+    bool right = (a.x ==  1 || b.x ==  1);
+    if(up && right)   return 0.0f;
+    if(right && down) return 90.0f;
+    if(down && left)  return 180.0f;
+    if(left && up)    return 270.0f;
+    return 0.0f;
+}
+
+static void draw_snake(const Snake *s, View v, const RenderAssets *a){
+    if(s->length <= 0) return;
+
+    /* Head: faces away from segment 1 (or right if length == 1). */
+    int hdy = (s->length > 1) ? (s->body[0].y - s->body[1].y) : 0;
+    int hdx = (s->length > 1) ? (s->body[0].x - s->body[1].x) : 1;
+    draw_sprite_rot(a, v, s->body[0].y, s->body[0].x, SPRITE_HEAD, dir_angle(hdy, hdx));
+
+    /* Middle segments: straight body or corner. */
+    for(int i = 1; i < s->length - 1; i++){
+        Point prev = { s->body[i - 1].y - s->body[i].y, s->body[i - 1].x - s->body[i].x };
+        Point next = { s->body[i + 1].y - s->body[i].y, s->body[i + 1].x - s->body[i].x };
+        if(prev.x == next.x || prev.y == next.y){
+            draw_sprite_rot(a, v, s->body[i].y, s->body[i].x, SPRITE_BODY, dir_angle(prev.y, prev.x));
+        } else {
+            draw_sprite_rot(a, v, s->body[i].y, s->body[i].x, SPRITE_CORNER, corner_angle(prev, next));
+        }
+    }
+
+    /* Tail: base sprite points left, connects on the right. */
+    if(s->length > 1){
+        int t = s->length - 1;
+        int tdy = s->body[t - 1].y - s->body[t].y;
+        int tdx = s->body[t - 1].x - s->body[t].x;
+        draw_sprite_rot(a, v, s->body[t].y, s->body[t].x, SPRITE_TAIL, dir_angle(tdy, tdx));
     }
 }
 
@@ -133,7 +191,7 @@ static void draw_menu(const Game *g){
 static void draw_play(const Game *g, const RenderAssets *a){
     View v = make_view(&g->map);
     draw_map(&g->map, v, a);
-    draw_snake(&g->snake, v);
+    draw_snake(&g->snake, v, a);
     draw_hud(g);
     if(g->state == STATE_READY) draw_center_text("PRESS W A S D TO START", 340, 40, RAYWHITE);
     if(g->state == STATE_PAUSED) draw_center_text("PAUSED - PRESS P", 340, 40, RAYWHITE);
