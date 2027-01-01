@@ -3,6 +3,37 @@
 #include "render.h"
 #include "config.h"
 
+#define SPRITE_SIZE 8
+
+enum {
+    SPRITE_HEAD = 0,
+    SPRITE_BODY,
+    SPRITE_CORNER,
+    SPRITE_TAIL,
+    SPRITE_FOOD,
+    SPRITE_MYSTERY,
+    SPRITE_OBSTACLE,
+    SPRITE_WALL,
+    SPRITE_FLOOR,
+    SPRITE_HEART
+};
+
+bool render_init(RenderAssets *a){
+    a->loaded = false;
+    a->sprites = LoadTexture("assets/sprites.png");
+    if(a->sprites.id == 0) return false;
+    SetTextureFilter(a->sprites, TEXTURE_FILTER_POINT);
+    a->loaded = true;
+    return true;
+}
+
+void render_close(RenderAssets *a){
+    if(a->loaded){
+        UnloadTexture(a->sprites);
+        a->loaded = false;
+    }
+}
+
 /* Where the map is on the screen. */
 typedef struct {
     int size;         /* pixels per cell */
@@ -25,6 +56,13 @@ static void draw_cell(View v,int y,int x,Color color){
     DrawRectangle(v.left + x * v.size, v.top + y * v.size, v.size - 1, v.size - 1, color);
 }
 
+/* Draw one 8x8 sprite at grid cell (y, x) scaled to v.size. */
+static void draw_sprite(const RenderAssets *a, View v, int y, int x, int index){
+    Rectangle src = { (float)(index * SPRITE_SIZE), 0.0f, (float)SPRITE_SIZE, (float)SPRITE_SIZE };
+    Rectangle dst = { (float)(v.left + x * v.size), (float)(v.top + y * v.size), (float)v.size, (float)v.size };
+    DrawTexturePro(a->sprites, src, dst, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
+}
+
 static Color cell_color(CellType c){
     switch(c){
         case CELL_OBSTACLE: return GRAY;
@@ -34,13 +72,26 @@ static Color cell_color(CellType c){
     }
 }
 
-static void draw_map(const Map *m,View v){
-    DrawRectangle(v.left - v.size, v.top - v.size,
-                  v.size * (m->width + 2), v.size * (m->height + 2), DARKGRAY);
-    /* TODO 2: two loops, draw_cell every cell with cell_color(m->cells[y][x]) */
-    for(int i=0;i<m->height;i++){
-        for(int j=0;j<m->width;j++){
-            draw_cell(v,i,j,cell_color(m->cells[i][j]));
+static void draw_map(const Map *m, View v, const RenderAssets *a){
+    /* Outer wall border around the map. */
+    for(int y = -1; y <= m->height; y++){
+        for(int x = -1; x <= m->width; x++){
+            if(y == -1 || y == m->height || x == -1 || x == m->width){
+                draw_sprite(a, v, y, x, SPRITE_WALL);
+            }
+        }
+    }
+
+    /* Floor first, then food or obstacle on top (transparent background). */
+    for(int y = 0; y < m->height; y++){
+        for(int x = 0; x < m->width; x++){
+            draw_sprite(a, v, y, x, SPRITE_FLOOR);
+            switch(m->cells[y][x]){
+                case CELL_OBSTACLE: draw_sprite(a, v, y, x, SPRITE_OBSTACLE); break;
+                case CELL_FOOD:     draw_sprite(a, v, y, x, SPRITE_FOOD);     break;
+                case CELL_MYSTERY:  draw_sprite(a, v, y, x, SPRITE_MYSTERY);  break;
+                default: break;
+            }
         }
     }
 }
@@ -66,11 +117,11 @@ static void draw_center_text(const char *text,int y,int size,Color color){
     DrawText(text, (WINDOW_WIDTH - MeasureText(text, size)) / 2, y, size, color);
 }
 
-void render_game(const Game *g){
+void render_game(const Game *g, const RenderAssets *a){
     View v = make_view(&g->map);
     BeginDrawing();
     ClearBackground(BLACK);
-    draw_map(&g->map, v);
+    draw_map(&g->map, v, a);
     draw_snake(&g->snake, v);
     draw_hud(g);
     if(g->state == STATE_READY) draw_center_text("PRESS W A S D TO START", 340, 40, RAYWHITE);

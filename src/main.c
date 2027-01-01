@@ -29,12 +29,19 @@ int main(void){
 
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Snake");
     SetTargetFPS(60);
+    RenderAssets assets;
+    if(!render_init(&assets)){
+        CloseWindow();
+        game_free(&game);
+        return 1;
+    }
     while(!WindowShouldClose()){
         GameInput in = read_input();
         game_update(&game, &in, GetFrameTime());
         
-        render_game(&game);
+        render_game(&game, &assets);
     }
+    render_close(&assets);
     CloseWindow();
 
     game_free(&game);
