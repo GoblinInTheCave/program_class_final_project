@@ -51,11 +51,6 @@ static View make_view(const Map *m){
     return v;
 }
 
-/* Raylib wants x first, so the order is swapped only here. */
-static void draw_cell(View v,int y,int x,Color color){
-    DrawRectangle(v.left + x * v.size, v.top + y * v.size, v.size - 1, v.size - 1, color);
-}
-
 /* Draw one 8x8 sprite at grid cell (y, x) scaled to v.size. */
 static void draw_sprite(const RenderAssets *a, View v, int y, int x, int index){
     Rectangle src = { (float)(index * SPRITE_SIZE), 0.0f, (float)SPRITE_SIZE, (float)SPRITE_SIZE };
@@ -82,15 +77,6 @@ static float dir_angle(int dy, int dx){
     if(dy == 0 && dx == -1) return 180.0f;  /* left */
     if(dy == -1 && dx == 0) return 270.0f;  /* up */
     return 0.0f;
-}
-
-static Color cell_color(CellType c){
-    switch(c){
-        case CELL_OBSTACLE: return GRAY;
-        case CELL_FOOD:     return RED;
-        case CELL_MYSTERY:  return GOLD;
-        default:            return (Color){30, 34, 42, 255};
-    }
 }
 
 static void draw_map(const Map *m, View v, const RenderAssets *a){
@@ -162,10 +148,23 @@ static void draw_snake(const Snake *s, View v, const RenderAssets *a){
     }
 }
 
-static void draw_hud(const Game *g){
+/*
+ * AI-assisted: Updated draw_hud to render heart sprites for player lives.
+ * Purpose: Replace plain "LIVES" text with pixel-art hearts sized to fit up to 5 lives.
+ * Verification: Pending compilation and visual check at 1-5 lives alongside SPEED text.
+ */
+static void draw_hud(const Game *g, const RenderAssets *a){
     DrawText(TextFormat("SCORE %d", g->score), 24, 22, 30, RAYWHITE);
     DrawText(TextFormat("LEVEL %d  FOOD %d/%d", g->level, g->food_eaten, game_food_goal(g)), 220, 22, 30, RAYWHITE);
-    DrawText(TextFormat("LIVES %d", g->lives), 600, 22, 30, RAYWHITE);
+
+    Rectangle src = { (float)(SPRITE_HEART * SPRITE_SIZE), 0.0f, (float)SPRITE_SIZE, (float)SPRITE_SIZE };
+    float heart_size = 24.0f;
+    float gap = 6.0f;
+    for(int i = 0; i < g->lives; i++){
+        Rectangle dst = { 560.0f + i * (heart_size + gap), 24.0f, heart_size, heart_size };
+        DrawTexturePro(a->sprites, src, dst, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
+    }
+
     if(g->booster.speed_left > 0){
         DrawText(TextFormat("SPEED %.1f", g->booster.speed_left), 760, 22, 30, GOLD);
     }
@@ -192,7 +191,7 @@ static void draw_play(const Game *g, const RenderAssets *a){
     View v = make_view(&g->map);
     draw_map(&g->map, v, a);
     draw_snake(&g->snake, v, a);
-    draw_hud(g);
+    draw_hud(g, a);
     if(g->state == STATE_READY) draw_center_text("PRESS W A S D TO START", 340, 40, RAYWHITE);
     if(g->state == STATE_PAUSED) draw_center_text("PAUSED - PRESS P", 340, 40, RAYWHITE);
     if(g->state == STATE_LEVEL_CLEAR) draw_center_text("LEVEL CLEAR - PRESS ENTER", 340, 40, GOLD);
