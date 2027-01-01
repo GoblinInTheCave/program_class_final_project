@@ -49,15 +49,11 @@ int main(){
         game_free(&game);
         return 1;
     }
-    while(!WindowShouldClose()){
-        GameInput in = read_input();
-        game_update(&game, &in, GetFrameTime());
-        
-        render_game(&game, &assets);
+    
     while(!WindowShouldClose() && game.state != STATE_GOODBYE){
         GameInput in = read_input();
         game_update(&game, &in, GetFrameTime());
-        render_game(&game);
+        render_game(&game,&assets);
     }
     render_close(&assets);
     CloseWindow();

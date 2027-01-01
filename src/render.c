@@ -117,11 +117,6 @@ static void draw_center_text(const char *text,int y,int size,Color color){
     DrawText(text, (WINDOW_WIDTH - MeasureText(text, size)) / 2, y, size, color);
 }
 
-void render_game(const Game *g, const RenderAssets *a){
-    View v = make_view(&g->map);
-    BeginDrawing();
-    ClearBackground(BLACK);
-    draw_map(&g->map, v, a);
 /* The menu: type the width and length of the map. */
 static void draw_menu(const Game *g){
     draw_center_text("SNAKE", 130, 90, GREEN);
@@ -135,9 +130,9 @@ static void draw_menu(const Game *g){
 }
 
 /* The map, the snake and the message for the current state. */
-static void draw_play(const Game *g){
+static void draw_play(const Game *g, const RenderAssets *a){
     View v = make_view(&g->map);
-    draw_map(&g->map, v);
+    draw_map(&g->map, v, a);
     draw_snake(&g->snake, v);
     draw_hud(g);
     if(g->state == STATE_READY) draw_center_text("PRESS W A S D TO START", 340, 40, RAYWHITE);
@@ -150,10 +145,10 @@ static void draw_play(const Game *g){
     }
 }
 
-void render_game(const Game *g){
+void render_game(const Game *g, const RenderAssets *a){
     BeginDrawing();
     ClearBackground(BLACK);
     if(g->state == STATE_MENU) draw_menu(g);
-    else draw_play(g);
+    else draw_play(g,a);
     EndDrawing();
 }
