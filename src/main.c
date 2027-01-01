@@ -53,9 +53,16 @@ int main(){
 
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Snake");
     SetTargetFPS(60);
+    RenderAssets assets;
+    if(!render_init(&assets)){
+        CloseWindow();
+        game_free(&game);
+        return 1;
+    }
     AudioState audio;
     audio_init(&audio);
     bool muted = false;
+
     while(!WindowShouldClose() && game.state != STATE_GOODBYE){
         GameInput in = read_input();
         game_update(&game, &in, GetFrameTime());
@@ -65,9 +72,10 @@ int main(){
             muted = !muted;
             SetMasterVolume(muted ? 0.0f : 1.0f);
         }
-        render_game(&game);
+        render_game(&game, &assets);
     }
     audio_close(&audio);
+    render_close(&assets);
     CloseWindow();
 
     game_free(&game);
