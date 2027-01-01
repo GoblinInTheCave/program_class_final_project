@@ -281,7 +281,7 @@ void audio_destroy(Audio *a);
 | Can the player see the booster type before eating? | No, it is a mystery |
 | Special feature | None |
 | Visual style | Pixel art |
-| Game title | Not decided yet |
+| Game title | The Snake That Can't Pass Level 3 |
 
 ## 12. Cut order if time is short
 
