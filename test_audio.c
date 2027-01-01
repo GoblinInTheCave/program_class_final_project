@@ -16,7 +16,6 @@ int main(void)
     audio_init(&audio);
 
     while (!WindowShouldClose()) {
-        /* 每一幀都呼叫，背景音樂才會持續串流播放 */
         audio_update(&audio);
 
         if (IsKeyPressed(KEY_ONE))   audio_play_eat(&audio);

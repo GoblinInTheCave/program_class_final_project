@@ -37,7 +37,6 @@ static Color cell_color(CellType c){
 static void draw_map(const Map *m,View v){
     DrawRectangle(v.left - v.size, v.top - v.size,
                   v.size * (m->width + 2), v.size * (m->height + 2), DARKGRAY);
-    /* TODO 2: two loops, draw_cell every cell with cell_color(m->cells[y][x]) */
     for(int i=0;i<m->height;i++){
         for(int j=0;j<m->width;j++){
             draw_cell(v,i,j,cell_color(m->cells[i][j]));
@@ -46,7 +45,6 @@ static void draw_map(const Map *m,View v){
 }
 
 static void draw_snake(const Snake *s,View v){
-    /* TODO 3: draw_cell every body part, GREEN for the body and LIME for the head */
     draw_cell(v,s->body[0].y,s->body[0].x,LIME);
     for(int i=1;i<s->length;i++){
         draw_cell(v,s->body[i].y,s->body[i].x,GREEN);

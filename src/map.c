@@ -31,6 +31,7 @@ bool map_inside(const Map *m,Point p){
     return false;
 }
 void map_free(Map *m){
+    if(m->cells == NULL) return;      /* nothing to free */
     for(int i=0;i<m->height;i++){
         free(m->cells[i]);
     }
@@ -42,19 +43,36 @@ static bool cell_is_free(const Map *m,const Snake *s,int y,int x){
     Point p = {y,x};
     return m->cells[y][x] == CELL_EMPTY && !snake_contains(s,p);
 }
+
+/* Number of cells next to (y, x) that are inside the map and not an obstacle. */
+static int open_neighbours(const Map *m,int y,int x){
+    const Point side[4] = {{-1,0},{1,0},{0,-1},{0,1}};   /* up, down, left, right */
+    int cnt = 0;
+    for(int k=0;k<4;k++){
+        Point p = {y + side[k].y, x + side[k].x};
+        if(map_inside(m,p) && m->cells[p.y][p.x] != CELL_OBSTACLE) cnt++;
+    }
+    return cnt;
+}
+
+/* True if food may be put here: free, and with enough open neighbours. */
+static bool can_hold_food(const Map *m,const Snake *s,int y,int x,int min_open){
+    return cell_is_free(m,s,y,x) && open_neighbours(m,y,x) >= min_open;
+}
+
 /* Put one food on a random free cell. Returns false if the map is full. */
-bool map_place_food(Map *m,const Snake *s){
+static bool place_food_on(Map *m,const Snake *s,int min_open){
     int cnt = 0;
     for(int i=0;i<m->height;i++){
         for(int j=0;j<m->width;j++){
-            if(cell_is_free(m,s,i,j))cnt++;
+            if(can_hold_food(m,s,i,j,min_open))cnt++;
         }
     }
     if(cnt == 0) return false;
     int tgt = rand()%cnt;
     for(int i=0;i<m->height;i++){
         for(int j=0;j<m->width;j++){
-            if(cell_is_free(m,s,i,j)){
+            if(can_hold_food(m,s,i,j,min_open)){
                 if(tgt == 0){
                     m->cells[i][j] = (rand()%100 < MYSTERY_PERCENT) ? CELL_MYSTERY : CELL_FOOD;
                     return true;
@@ -66,6 +84,12 @@ bool map_place_food(Map *m,const Snake *s){
     }
     return false;
 }
+
+/* Avoid dead ends if possible. Returns false if the map is full. */
+bool map_place_food(Map *m,const Snake *s){
+    return place_food_on(m,s,FOOD_MIN_OPEN) || place_food_on(m,s,0);
+}
+
 /* The start zone is the starting snake plus the cells in front of it. */
 static bool in_start_zone(const Map *m,int y,int x){
     Point head = map_start_head(m);

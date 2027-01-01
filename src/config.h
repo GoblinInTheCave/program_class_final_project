@@ -29,5 +29,7 @@
 #define MAP_MAX_WIDTH 40
 #define MAP_MAX_HEIGHT 25
 
+#define FOOD_MIN_OPEN 2           /* food needs this many open neighbours */
+
 #endif
 
