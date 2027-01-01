@@ -1,4 +1,11 @@
 /* Program entry: window, keyboard input and main loop. */
+/*
+ * AI use in this file (tool: Claude, Anthropic)
+ * - Written by Claude: the input functions and the main loop.
+ * - Written by GoblinInTheCave from an example by Claude: play_sounds.
+ * - Claude merged the sprite loading (coldwater0325) with the sound code.
+ * Verification: compiled with -Wall -Wextra without warnings and played on Windows.
+ */
 #include <stdlib.h>
 #include <time.h>
 #include "raylib.h"

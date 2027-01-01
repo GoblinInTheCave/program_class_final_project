@@ -1,4 +1,5 @@
 /* Map struct, cell types and function declarations. */
+/* AI use: the types and the function list were designed with Claude (Anthropic), see docs/SPEC.md. */
 #ifndef MAP_H
 #define MAP_H
 

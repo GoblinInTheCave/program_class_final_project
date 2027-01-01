@@ -1,4 +1,17 @@
 /* Map grid: malloc and free, obstacles and food placement. */
+/*
+ * AI use in this file (tool: Claude, Anthropic)
+ * - Written by GoblinInTheCave from step-by-step hints by Claude: map_init, map_clear,
+ *   map_inside, map_free, the random choice of a cell for food and obstacles,
+ *   in_start_zone, map_place_obstacles, flood, and the conditions in open_neighbours
+ *   and can_hold_food.
+ * - Written by Claude: cell_is_free, map_start_head, the malloc failure handling, the
+ *   frame of map_is_connected and open_neighbours, and the final map_place_food.
+ * - Claude's review found mistakes that were then fixed, such as mixed up x and y.
+ * Verification: GoblinInTheCave filled whole maps with food and obstacles in a text version
+ * and checked the output. Claude ran automated tests for memory errors, connected maps and
+ * food in dead ends.
+ */
 #include <stdlib.h>
 #include "map.h"
 #include "config.h"

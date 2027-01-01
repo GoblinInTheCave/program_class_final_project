@@ -1,4 +1,5 @@
 /* Snake struct and function declarations. */
+/* AI use: the struct and the function list were designed with Claude (Anthropic), see docs/SPEC.md. */
 #ifndef SNAKE_H
 #define SNAKE_H
 

@@ -5,6 +5,7 @@ NCKU CSIE Program Design (I) final project. Deadline: January 7, 2027, 23:59 (Ta
 - **[Course]** marks a course requirement. It cannot be changed.
 - Everything else is our design and can be changed if both members agree.
 - Section 11 records our design decisions.
+- AI use: Claude (Anthropic) wrote this document. GoblinInTheCave made the decisions in section 11.
 
 ## 1. Overview
 
@@ -280,7 +281,7 @@ void audio_destroy(Audio *a);
 | Can the player see the booster type before eating? | No, it is a mystery |
 | Special feature | None |
 | Visual style | Pixel art |
-| Game title | Not decided yet |
+| Game title | The Snake That Can't Pass Level 3 |
 
 ## 12. Cut order if time is short
 

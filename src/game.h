@@ -1,4 +1,5 @@
 /* Game struct, states, input and function declarations. */
+/* AI use: the types and the function list were written by Claude (Anthropic), see docs/SPEC.md. */
 #ifndef GAME_H
 #define GAME_H
 
