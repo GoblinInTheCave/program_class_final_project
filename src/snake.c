@@ -1,4 +1,14 @@
 /* Snake body: moving, growing, shrinking and self-collision checks. */
+/*
+ * AI use in this file (tool: Claude, Anthropic)
+ * - Written by GoblinInTheCave: the movement and growth in snake_step, and snake_contains.
+ * - Written by Claude: snake_init, snake_reset and snake_free.
+ * - Written together: GoblinInTheCave wrote the first snake_shrink, Claude suggested the
+ *   minimum length, the capacity check in snake_step and the use of old_tail.
+ * - Claude changed the coordinates from {x, y} to {y, x} at GoblinInTheCave's request.
+ * Verification: GoblinInTheCave printed the snake before and after each step and compared it
+ * with the expected positions. Claude reviewed the code and ran automated tests.
+ */
 #include <stdlib.h>
 #include "snake.h"
 #include "config.h"

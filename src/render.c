@@ -1,4 +1,12 @@
 /* All drawing: map, snake, menus and on-screen status. */
+/*
+ * AI use in this file (tool: Claude, Anthropic)
+ * - Written by GoblinInTheCave: slide and the sliding head in draw_snake.
+ * - Written by Claude: make_view, draw_body, the sliding tail, draw_center_text, draw_menu,
+ *   draw_play, and the text in draw_hud.
+ * - Sprite drawing was added by coldwater0325, see the AI-assisted notes below.
+ * Verification: Claude checked screenshots of moving, turning and the menu.
+ */
 #include "raylib.h"
 #include "render.h"
 #include "config.h"

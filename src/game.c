@@ -1,4 +1,15 @@
 /* Game rules: states, levels, score, lives and win or lose checks. */
+/*
+ * AI use in this file (tool: Claude, Anthropic)
+ * - Written by GoblinInTheCave from step-by-step hints by Claude: game_turn, is_crash,
+ *   game_step, game_food_goal, clear_level, the step timing in update_playing, the number
+ *   editing in update_menu, leaving the pause, and setting the events.
+ * - Written by Claude: ready_snake, begin_level, new_run, game_start, game_free,
+ *   move_covered_food, game_step_time, game_init, game_size_ok, update_game_end, and the
+ *   frame of handle_crash, eat_food, update_menu and game_update.
+ * Verification: GoblinInTheCave played a text version first and then the Raylib version.
+ * Claude reviewed the code and ran automated games on several map sizes.
+ */
 #include "game.h"
 #include "config.h"
 

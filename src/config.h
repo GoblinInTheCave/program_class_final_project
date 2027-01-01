@@ -1,4 +1,8 @@
 /* Tunable game values, such as speed, lives and booster settings. */
+/*
+ * AI use: most names and starting values were suggested by Claude (Anthropic).
+ * GoblinInTheCave changed START_LIVES and MAX_LIVES after playing the game.
+ */
 #ifndef CONFIG_H
 #define CONFIG_H
 
