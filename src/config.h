@@ -25,5 +25,9 @@
 #define MIN_FOOD_GOAL 3
 #define MAX_FOOD_GOAL 10
 
+#define MAP_MIN_SIZE 5
+#define MAP_MAX_WIDTH 40
+#define MAP_MAX_HEIGHT 25
+
 #endif
 

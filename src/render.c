@@ -122,11 +122,38 @@ void render_game(const Game *g, const RenderAssets *a){
     BeginDrawing();
     ClearBackground(BLACK);
     draw_map(&g->map, v, a);
+/* The menu: type the width and length of the map. */
+static void draw_menu(const Game *g){
+    draw_center_text("SNAKE", 130, 90, GREEN);
+    draw_center_text(TextFormat("WIDTH  %d", g->menu_size[0]), 300, 40, g->menu_field == 0 ? GOLD : RAYWHITE);
+    draw_center_text(TextFormat("LENGTH  %d", g->menu_size[1]), 360, 40, g->menu_field == 1 ? GOLD : RAYWHITE);
+    draw_center_text("0-9 AND BACKSPACE: EDIT   TAB: SWITCH   ENTER: START", 480, 24, GRAY);
+    if(!game_size_ok(g)){
+        draw_center_text(TextFormat("WIDTH MUST BE %d-%d, LENGTH %d-%d",
+            MAP_MIN_SIZE, MAP_MAX_WIDTH, MAP_MIN_SIZE, MAP_MAX_HEIGHT), 540, 24, RED);
+    }
+}
+
+/* The map, the snake and the message for the current state. */
+static void draw_play(const Game *g){
+    View v = make_view(&g->map);
+    draw_map(&g->map, v);
     draw_snake(&g->snake, v);
     draw_hud(g);
     if(g->state == STATE_READY) draw_center_text("PRESS W A S D TO START", 340, 40, RAYWHITE);
+    if(g->state == STATE_PAUSED) draw_center_text("PAUSED - PRESS P", 340, 40, RAYWHITE);
     if(g->state == STATE_LEVEL_CLEAR) draw_center_text("LEVEL CLEAR - PRESS ENTER", 340, 40, GOLD);
     if(g->state == STATE_WIN) draw_center_text("YOU WIN!", 330, 60, GOLD);
     if(g->state == STATE_GAME_OVER) draw_center_text("GAME OVER", 330, 60, RAYWHITE);
+    if(g->state == STATE_WIN || g->state == STATE_GAME_OVER){
+        draw_center_text("PLAY AGAIN?  Y / N", 410, 30, RAYWHITE);
+    }
+}
+
+void render_game(const Game *g){
+    BeginDrawing();
+    ClearBackground(BLACK);
+    if(g->state == STATE_MENU) draw_menu(g);
+    else draw_play(g);
     EndDrawing();
 }
