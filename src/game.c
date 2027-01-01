@@ -142,24 +142,85 @@ float game_step_time(const Game *g){
     return base * booster_step_factor(&g->booster);
 }
 
-/* Run the game for one frame. dt is the time since the last frame. */
-void game_update(Game *g,const GameInput *in,float dt){
-    bool pressed = in->dir.y != 0 || in->dir.x != 0;
-    if(in->enter){
-        if(g->state==STATE_GAME_OVER || g->state==STATE_WIN) new_run(g);
-        if(g->state==STATE_LEVEL_CLEAR){
-            g->level+=1; 
-            begin_level(g);
-        }
-    }
-    if(g->state == STATE_READY && pressed) g->state = STATE_PLAYING;
-    if(g->state != STATE_PLAYING) return;
+/* Empty game that shows the menu. Nothing is allocated yet. */
+void game_init(Game *g){
+    *g = (Game){0};
+    g->state = STATE_MENU;
+    g->menu_size[0] = 16;
+    g->menu_size[1] = 10;
+}
 
-    if(pressed) game_turn(g,in->dir);
+/* True if the typed width and length are both allowed. */
+bool game_size_ok(const Game *g){
+    int w = g->menu_size[0], h = g->menu_size[1];
+    return w >= MAP_MIN_SIZE && w <= MAP_MAX_WIDTH && h >= MAP_MIN_SIZE && h <= MAP_MAX_HEIGHT;
+}
+
+/* Edit the two numbers, then start the game with Enter. */
+static void update_menu(Game *g,const GameInput *in){
+    int *size = &g->menu_size[g->menu_field];   
+    if(in->digit>=0 && *size<10){
+        *size*=10;
+        *size += in->digit;
+    }
+    if(in->backspace) *size/=10;
+    if(in->tab) g->menu_field = 1 - g->menu_field;
+    if(in->enter && game_size_ok(g)) game_start(g, g->menu_size[0], g->menu_size[1]);
+}
+
+/* After the last screen: Y goes back to the menu, N quits. */
+static void update_game_end(Game *g,const GameInput *in){
+    if(in->yes){
+        game_free(g);
+        game_init(g);
+    }else if(in->no){
+        g->state = STATE_GOODBYE;
+    }
+}
+
+/* Move the snake when enough time has passed. */
+static void update_playing(Game *g,const GameInput *in,float dt){
+    if(in->dir.y != 0 || in->dir.x != 0) game_turn(g,in->dir);
     booster_update(&g->booster,dt);
     g->step_timer += dt;
     if(g->step_timer >= game_step_time(g)){
         g->step_timer = 0;
         game_step(g);
+    }
+}
+
+/* Run the game for one frame. dt is the time since the last frame. */
+void game_update(Game *g,const GameInput *in,float dt){
+    bool pressed = in->dir.y != 0 || in->dir.x != 0;
+    switch(g->state){
+        case STATE_MENU:
+            update_menu(g,in);
+            break;
+        case STATE_READY:
+            if(pressed){
+                g->state = STATE_PLAYING;
+                game_turn(g,in->dir);
+            }
+            break;
+        case STATE_PLAYING:
+            if(in->pause) g->state = STATE_PAUSED;
+            else update_playing(g,in,dt);
+            break;
+        case STATE_PAUSED:
+            /* TODO 4: P goes back to STATE_PLAYING */
+            if(in->pause) g->state = STATE_PLAYING;
+            break;
+        case STATE_LEVEL_CLEAR:
+            if(in->enter){
+                g->level++;
+                begin_level(g);
+            }
+            break;
+        case STATE_GAME_OVER:
+        case STATE_WIN:
+            update_game_end(g,in);
+            break;
+        case STATE_GOODBYE:
+            break;
     }
 }

@@ -87,7 +87,7 @@ A Snake game in C with Raylib, playable in the browser on itch.io. The player ch
 | --- | --- | --- |
 | Speed Booster | Faster for a while | Step time x 0.6 for 5 seconds. A second one restarts the timer and does not stack |
 | Size Reducer | Shorter snake | Removes 3 segments, but never below length 3 |
-| Extra Life | One more life | +1 life, up to 3. The game starts with 1 |
+| Extra Life | One more life | +1 life, up to 5. The game starts with 3 |
 
 - The timer only runs in `PLAYING`.
 - The screen shows the name of the booster, the time left, and the lives.
@@ -152,8 +152,8 @@ All source files are in `src/`.
 #define MAP_MAX_HEIGHT      25
 #define SNAKE_START_LENGTH  3
 #define LEVEL_COUNT         3
-#define START_LIVES         1
-#define MAX_LIVES           3
+#define START_LIVES         3
+#define MAX_LIVES           5
 #define MYSTERY_PERCENT     30
 #define SPEED_FACTOR        0.6f
 #define SPEED_SECONDS       5.0f

@@ -15,24 +15,37 @@ static Point read_direction(void){
     return (Point){0, 0};
 }
 
+/* Number key pressed in this frame, or -1. */
+static int read_digit(void){
+    for(int i=0;i<=9;i++){
+        if(IsKeyPressed(KEY_ZERO + i) || IsKeyPressed(KEY_KP_0 + i)) return i;
+    }
+    return -1;
+}
+
 static GameInput read_input(void){
     GameInput in;
     in.dir = read_direction();
+    in.digit = read_digit();
     in.enter = IsKeyPressed(KEY_ENTER);
+    in.backspace = IsKeyPressed(KEY_BACKSPACE);
+    in.tab = IsKeyPressed(KEY_TAB);
+    in.pause = IsKeyPressed(KEY_P);
+    in.yes = IsKeyPressed(KEY_Y);
+    in.no = IsKeyPressed(KEY_N);
     return in;
 }
 
-int main(void){
+int main(){
     Game game;
     srand((unsigned)time(NULL));
-    if(!game_start(&game, 16, 10)) return 1;
+    game_init(&game);
 
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Snake");
     SetTargetFPS(60);
-    while(!WindowShouldClose()){
+    while(!WindowShouldClose() && game.state != STATE_GOODBYE){
         GameInput in = read_input();
         game_update(&game, &in, GetFrameTime());
-        
         render_game(&game);
     }
     CloseWindow();
