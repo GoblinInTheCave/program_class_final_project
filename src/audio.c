@@ -5,7 +5,7 @@
  * AI-assisted: Implemented audio_init, audio_update, playback helpers, and audio_close.
  * Purpose: Safely initialize Raylib audio device, load 5 SFX + 1 looping BGM from assets/,
  *          stream music each frame, and release resources on exit without global variables.
- * Verification: Pending compilation with Raylib and manual audio playback check.
+ * Verification: Compiled with -Wall -Wextra without warnings.
  */
 void audio_init(AudioState *a)
 {
@@ -26,7 +26,7 @@ void audio_init(AudioState *a)
     /*
      * AI-assisted: Added relative volume balancing in audio_init.
      * Purpose: Lower BGM and louder SFX so crash and win stand out at 1.0f without clipping.
-     * Verification: Pending recompilation and manual listening test via test_audio.exe.
+     * Verification: Compiled without warnings. test_audio.c plays every sound for listening.
      */
     SetMusicVolume(a->music, 0.2f);
     SetSoundVolume(a->eat, 0.6f);

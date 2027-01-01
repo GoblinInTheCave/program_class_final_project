@@ -11,6 +11,7 @@
 void booster_reset(BoosterState *b) {
     b->last = BOOSTER_NONE;
     b->speed_left = 0.0f;
+    b->notice_left = 0.0f;
 }
 
 /*
@@ -32,7 +33,8 @@ BoosterType booster_roll(void) {
 /*
  * AI-assisted: Implemented booster_update.
  * Purpose: Count down speed_left by dt while active and clamp it to 0.0f.
- * Verification: Pending compilation with teammate's config.h and snake.h updates.
+ * Verification: Compiled with -Wall -Wextra without warnings.
+ *               Claude tested that the timer stops at 0.
  */
 void booster_update(BoosterState *b, float dt)
 {
@@ -42,12 +44,16 @@ void booster_update(BoosterState *b, float dt)
             b->speed_left = 0.0f;
         }
     }
+    if (b->notice_left > 0.0f) {
+        b->notice_left -= dt;    /* AI-assisted: added by Claude for the booster name */
+    }
 }
 
 /*
  * AI-assisted: Implemented booster_step_factor.
  * Purpose: Return SPEED_FACTOR while speed booster is active, otherwise 1.0f.
- * Verification: Pending compilation with teammate's config.h constants.
+ * Verification: Compiled with -Wall -Wextra without warnings.
+ *               Claude tested the factor with and without the speed booster.
  */
 float booster_step_factor(const BoosterState *b)
 {
@@ -60,11 +66,13 @@ float booster_step_factor(const BoosterState *b)
 /*
  * AI-assisted: Implemented booster_apply.
  * Purpose: Record last booster and apply speed reset, shrink, or capped extra-life effect.
- * Verification: Pending compilation and linking with teammate's snake_shrink().
+ * Verification: Compiled with -Wall -Wextra without warnings.
+ *               Claude tested each booster, also at length 3 and at the most lives.
  */
 void booster_apply(BoosterState *b, BoosterType type, Snake *s, int *lives)
 {
     b->last = type;
+    b->notice_left = NOTICE_SECONDS;
 
     switch (type) {
         case BOOSTER_SPEED:

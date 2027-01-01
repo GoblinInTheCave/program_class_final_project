@@ -6,7 +6,7 @@
 int main(void) {
     srand((unsigned int)time(NULL));
 
-    BoosterState b = { BOOSTER_SPEED, 4.5f };
+    BoosterState b = { BOOSTER_SPEED, 4.5f, 0.0f };
     printf("Before reset: last=%d, speed_left=%.1f\n", b.last, b.speed_left);
 
     booster_reset(&b);

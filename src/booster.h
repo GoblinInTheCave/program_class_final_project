@@ -14,6 +14,7 @@ typedef enum { BOOSTER_NONE, BOOSTER_SPEED, BOOSTER_SHRINK, BOOSTER_LIFE } Boost
 typedef struct {
     BoosterType last;     /* last booster received, for the screen */
     float speed_left;     /* seconds left of the speed effect */
+    float notice_left;    /* seconds left to show the booster name */
 } BoosterState;
 
 void booster_reset(BoosterState *b);

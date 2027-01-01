@@ -3,7 +3,7 @@
  * AI use in this file (tool: Claude, Anthropic)
  * - Written by GoblinInTheCave: slide and the sliding head in draw_snake.
  * - Written by Claude: make_view, draw_body, the sliding tail, draw_center_text, draw_menu,
- *   draw_play, and the text in draw_hud.
+ *   draw_play, draw_booster, and the text in draw_hud.
  * - Sprite drawing was added by coldwater0325, see the AI-assisted notes below.
  * Verification: Claude checked screenshots of moving, turning and the menu.
  */
@@ -69,7 +69,8 @@ static void draw_sprite(const RenderAssets *a, View v, int y, int x, int index){
 /*
  * AI-assisted: Added rotated sprite helper and direction-to-angle conversion.
  * Purpose: Rotate 8x8 snake sprites around the cell center without shifting out of grid.
- * Verification: Pending integration into draw_snake and visual test in-game.
+ * Verification: Compiled with -Wall -Wextra without warnings.
+ *               Claude checked screenshots of the snake in all four directions.
  */
 static void draw_sprite_rot(const RenderAssets *a, View v, float y, float x, int index, float angle){
     Rectangle src = { (float)(index * SPRITE_SIZE), 0.0f, (float)SPRITE_SIZE, (float)SPRITE_SIZE };
@@ -115,7 +116,8 @@ static void draw_map(const Map *m, View v, const RenderAssets *a){
 /*
  * AI-assisted: Replaced rectangle snake rendering with rotated sprite rendering.
  * Purpose: Draw head, straight body, corners, and tail aligned with neighbor segments.
- * Verification: Pending compilation and in-game movement/turning visual test.
+ * Verification: Compiled with -Wall -Wextra without warnings.
+ *               Claude checked screenshots of moving and turning.
  */
 static float corner_angle(Point a, Point b){
     bool up    = (a.y == -1 || b.y == -1);
@@ -167,10 +169,22 @@ static void draw_snake(const Snake *s, View v, const RenderAssets *a, float t){
     draw_sprite_rot(a,v, slide(p[1].y, p[0].y, t), slide(p[1].x, p[0].x, t),SPRITE_HEAD, dir_angle(p[0].y-p[1].y, p[0].x-p[1].x));
 }
 
+/* Name of a new booster, then the seconds left of the speed booster. */
+static void draw_booster(const BoosterState *b){
+    if(b->notice_left > 0 && b->last == BOOSTER_SHRINK){
+        DrawText("SHORTER!", 760, 22, 30, LIME);
+    }else if(b->notice_left > 0 && b->last == BOOSTER_LIFE){
+        DrawText("EXTRA LIFE!", 760, 22, 30, RED);
+    }else if(b->speed_left > 0){
+        DrawText(TextFormat("SPEED UP %.1f", b->speed_left), 760, 22, 30, GOLD);
+    }
+}
+
 /*
  * AI-assisted: Updated draw_hud to render heart sprites for player lives.
  * Purpose: Replace plain "LIVES" text with pixel-art hearts sized to fit up to 5 lives.
- * Verification: Pending compilation and visual check at 1-5 lives alongside SPEED text.
+ * Verification: Compiled with -Wall -Wextra without warnings.
+ *               Claude checked screenshots with 5 lives next to the SPEED text.
  */
 static void draw_hud(const Game *g, const RenderAssets *a){
     DrawText(TextFormat("SCORE %d", g->score), 24, 22, 30, RAYWHITE);
@@ -184,9 +198,7 @@ static void draw_hud(const Game *g, const RenderAssets *a){
         DrawTexturePro(a->sprites, src, dst, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
     }
 
-    if(g->booster.speed_left > 0){
-        DrawText(TextFormat("SPEED %.1f", g->booster.speed_left), 760, 22, 30, GOLD);
-    }
+    draw_booster(&g->booster);
 }
 
 static void draw_center_text(const char *text,int y,int size,Color color){

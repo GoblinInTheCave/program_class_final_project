@@ -146,6 +146,8 @@ All source files are in `src/`.
 
 ### Shared interfaces
 
+This is the plan from the start of the project. Some names changed later, for example in the audio module. The headers in `src/` are the final version.
+
 ```c
 /* ===== config.h ===== */
 #define MAP_MIN_SIZE        5

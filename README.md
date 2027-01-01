@@ -61,6 +61,17 @@ gcc src/main.c src/game.c src/render.c src/snake.c src/map.c src/booster.c src/a
 
 Run the game from the root folder, because it loads its images and sounds from `assets/`.
 
+**Web version**
+
+Install [Emscripten](https://emscripten.org/docs/getting_started/downloads.html) and build Raylib for the web ([guide](https://github.com/raysan5/raylib/wiki/Working-for-Web-(HTML5))). Change the two paths at the top of `build_web.bat`, `EMSDK_ENV` and `RAYLIB_SRC`, to match your computer. Then run these commands in the root folder:
+
+```
+.\build_web.bat
+python -m http.server 8080 --directory web
+```
+
+Open `http://localhost:8080` in a browser.
+
 ## Features
 
 ### Basic Part
@@ -71,7 +82,7 @@ Run the game from the root folder, because it loads its images and sounds from `
   - Food and obstacles are placed with `rand()`.
   - Hitting a wall, a rock or the snake's own body costs one life. The snake then starts again at the center, and the score is kept. The game is over when no lives are left.
   - Clearing all three levels wins the game. After a win or a loss, the player can play again or quit.
-- **Booster system:** about 30% of the food is a mystery star. `rand()` picks one of three boosters when it is eaten.
+- **Booster system:** about 30% of the food is a mystery star. `rand()` picks one of three boosters when it is eaten, and the top bar shows which one it was.
 
 | Booster | Effect |
 | --- | --- |
@@ -100,6 +111,7 @@ Run the game from the root folder, because it loads its images and sounds from `
 | `src/render.c` | All drawing |
 | `src/audio.c` | Sounds and music |
 | `src/config.h` | All values that can be tuned, such as speed and lives |
+| `build_web.bat`, `shell.html` | Web build script and its HTML page |
 | `docs/SPEC.md` | Design document |
 
 There are no global variables. The whole game state is in one `Game` struct, and functions receive a pointer to it. The rules never call Raylib, and the drawing code only reads the game state.
@@ -110,15 +122,16 @@ There are no global variables. The whole game state is in one `Game` struct, and
 
 - Raylib (graphics, sound and keyboard input)
 - The C standard library
+- Emscripten (web version)
 - gcc (MSYS2), Visual Studio Code, Git and GitHub
 
 ## Use of Generative AI
 
-We used AI assistants to learn how a program with several files works, to plan the project, and to write parts of the code.
+We used Gemini (Google) and Claude (Anthropic) to learn how a program with several files works, to plan the project, and to write parts of the code.
 
 - **Design:** Claude (Anthropic) wrote `docs/SPEC.md`. We made the design decisions.
 - **Snake, map, game rules and input (F74151534):** Claude explained each step and gave code frames and hints, and many of the function bodies were then written by hand. Claude also wrote complete helper functions, and it reviewed and tested the code.
-- **Boosters, sound and sprite drawing (F74156039):** parts of the code were written with an AI assistant. They are marked with `AI-assisted` comments.
+- **Boosters, sound and sprite drawing (F74156039):** parts of the code were written with Gemini and Claude. They are marked with `AI-assisted` comments.
 - **README:** drafted by Claude and checked by us.
 
 The comment at the top of each source file, or above each function, says which parts were written with AI and how we checked them. We checked the code by compiling with `-Wall -Wextra`, printing the map and the snake in an early text version, and playing the game.

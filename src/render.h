@@ -9,7 +9,8 @@
 /*
  * AI-assisted: Added RenderAssets struct and init/close declarations.
  * Purpose: Load and pass the shared sprite sheet by pointer without globals.
- * Verification: Pending implementation in render.c and integration in main.c.
+ * Verification: Compiled with -Wall -Wextra without warnings.
+ *               Used in render.c and main.c.
  */
 typedef struct {
     Texture2D sprites;   /* 80x8 sprite sheet: 10 frames of 8x8 pixels */

@@ -7,7 +7,8 @@
 /*
  * AI-assisted: Defined AudioState struct and audio module function declarations.
  * Purpose: Manage all game SFX (Sound) and looping BGM (Music) without global variables.
- * Verification: Pending compilation together with Raylib and teammate's main loop.
+ * Verification: Compiled with -Wall -Wextra without warnings.
+ *               Claude tested that every game event is reported exactly once.
  */
 typedef struct {
     Sound eat;

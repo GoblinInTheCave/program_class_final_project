@@ -16,6 +16,7 @@
 #define SPEED_FACTOR 0.6f        /* step time is multiplied by this */
 #define SPEED_SECONDS 5.0f
 #define SHRINK_SEGMENTS 3
+#define NOTICE_SECONDS 2.0f      /* how long the booster name stays on the screen */
 
 #define BASE_STEP_TIME 0.20f      /* seconds per step in level 1 */
 #define STEP_TIME_PER_LEVEL 0.04f /* every level is faster by this */
