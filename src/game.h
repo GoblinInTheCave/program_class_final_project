@@ -31,7 +31,7 @@ typedef struct {
     BoosterState booster;
     int level, food_eaten, score, lives;
     
-    float step_timer;    /* seconds since the last step */
+    float step_progress;    /* 0 = just stepped, 1 = time for the next step */
     
     Point turns[TURN_QUEUE_SIZE];   /* turns waiting to be used */
     int turn_count;

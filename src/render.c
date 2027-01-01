@@ -63,7 +63,7 @@ static void draw_sprite(const RenderAssets *a, View v, int y, int x, int index){
  * Purpose: Rotate 8x8 snake sprites around the cell center without shifting out of grid.
  * Verification: Pending integration into draw_snake and visual test in-game.
  */
-static void draw_sprite_rot(const RenderAssets *a, View v, int y, int x, int index, float angle){
+static void draw_sprite_rot(const RenderAssets *a, View v, float y, float x, int index, float angle){
     Rectangle src = { (float)(index * SPRITE_SIZE), 0.0f, (float)SPRITE_SIZE, (float)SPRITE_SIZE };
     float half = v.size / 2.0f;
     Rectangle dst = { (float)(v.left + x * v.size) + half, (float)(v.top + y * v.size) + half,
@@ -121,32 +121,42 @@ static float corner_angle(Point a, Point b){
     return 0.0f;
 }
 
-static void draw_snake(const Snake *s, View v, const RenderAssets *a){
-    if(s->length <= 0) return;
+/* Position between two values: t = 0 is from, t = 1 is to. */
+static float slide(int from, int to, float t){
+    return from + (to-from)*t;
+}
 
-    /* Head: faces away from segment 1 (or right if length == 1). */
-    int hdy = (s->length > 1) ? (s->body[0].y - s->body[1].y) : 0;
-    int hdx = (s->length > 1) ? (s->body[0].x - s->body[1].x) : 1;
-    draw_sprite_rot(a, v, s->body[0].y, s->body[0].x, SPRITE_HEAD, dir_angle(hdy, hdx));
-
-    /* Middle segments: straight body or corner. */
-    for(int i = 1; i < s->length - 1; i++){
-        Point prev = { s->body[i - 1].y - s->body[i].y, s->body[i - 1].x - s->body[i].x };
-        Point next = { s->body[i + 1].y - s->body[i].y, s->body[i + 1].x - s->body[i].x };
-        if(prev.x == next.x || prev.y == next.y){
-            draw_sprite_rot(a, v, s->body[i].y, s->body[i].x, SPRITE_BODY, dir_angle(prev.y, prev.x));
-        } else {
-            draw_sprite_rot(a, v, s->body[i].y, s->body[i].x, SPRITE_CORNER, corner_angle(prev, next));
-        }
+/* One body cell: straight or corner, depending on its two neighbours. */
+static void draw_body(const RenderAssets *a, View v, Point front, Point cell, Point back){
+    Point f = {front.y - cell.y, front.x - cell.x};
+    Point b = {back.y - cell.y, back.x - cell.x};
+    if(f.x == b.x || f.y == b.y){
+        draw_sprite_rot(a, v, cell.y, cell.x, SPRITE_BODY, dir_angle(f.y, f.x));
+    }else{
+        draw_sprite_rot(a, v, cell.y, cell.x, SPRITE_CORNER, corner_angle(f, b));
     }
+}
 
-    /* Tail: base sprite points left, connects on the right. */
-    if(s->length > 1){
-        int t = s->length - 1;
-        int tdy = s->body[t - 1].y - s->body[t].y;
-        int tdx = s->body[t - 1].x - s->body[t].x;
-        draw_sprite_rot(a, v, s->body[t].y, s->body[t].x, SPRITE_TAIL, dir_angle(tdy, tdx));
+/* The body stays in its cells. Only the head and the tail slide (t = 0 to 1). */
+static void draw_snake(const Snake *s, View v, const RenderAssets *a, float t){
+    const Point *p = s->body;
+    int last = s->length - 1;
+
+    for(int i=1;i<last;i++) draw_body(a, v, p[i-1], p[i], p[i+1]);
+
+    /* Tail: slides from old_tail to the last body cell. */
+    Point from = s->old_tail;
+    Point dir = {p[last].y - from.y, p[last].x - from.x};
+    bool waiting = dir.y == 0 && dir.x == 0;          /* just grew */
+    if(waiting || t >= 1){
+        dir = (Point){p[last-1].y - p[last].y, p[last-1].x - p[last].x};
+    }else{
+        draw_body(a, v, p[last-1], p[last], from);    /* fills the gap before the tail */
     }
+    draw_sprite_rot(a, v, slide(from.y, p[last].y, t), slide(from.x, p[last].x, t),
+                    SPRITE_TAIL, dir_angle(dir.y, dir.x));
+
+    draw_sprite_rot(a,v, slide(p[1].y, p[0].y, t), slide(p[1].x, p[0].x, t),SPRITE_HEAD, dir_angle(p[0].y-p[1].y, p[0].x-p[1].x));
 }
 
 /*
@@ -191,7 +201,11 @@ static void draw_menu(const Game *g){
 static void draw_play(const Game *g, const RenderAssets *a){
     View v = make_view(&g->map);
     draw_map(&g->map, v, a);
-    draw_snake(&g->snake, v, a);
+
+    bool moving = g->state == STATE_PLAYING || g->state == STATE_PAUSED;
+    float t = (moving && g->step_progress < 1) ? g->step_progress : 1;
+    draw_snake(&g->snake, v, a, t);
+
     draw_hud(g, a);
     if(g->state == STATE_READY) draw_center_text("PRESS W A S D TO START", 340, 40, RAYWHITE);
     if(g->state == STATE_PAUSED) draw_center_text("PAUSED - PRESS P", 340, 40, RAYWHITE);

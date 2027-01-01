@@ -41,4 +41,5 @@ void snake_shrink(Snake *s, int count){
     if(s->length < SNAKE_START_LENGTH){
         s->length = SNAKE_START_LENGTH;
     }
+    s->old_tail = s->body[s->length-1];
 }

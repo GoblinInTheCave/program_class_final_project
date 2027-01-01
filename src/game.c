@@ -7,7 +7,7 @@ static void ready_snake(Game *g){
     snake_reset(&g->snake, map_start_head(&g->map));
     booster_reset(&g->booster);
     g->turn_count = 0;
-    g->step_timer = 0;
+    g->step_progress = 1;
     g->state = STATE_READY;
 }
 
@@ -192,9 +192,9 @@ static void update_game_end(Game *g,const GameInput *in){
 static void update_playing(Game *g,const GameInput *in,float dt){
     if(in->dir.y != 0 || in->dir.x != 0) game_turn(g,in->dir);
     booster_update(&g->booster,dt);
-    g->step_timer += dt;
-    if(g->step_timer >= game_step_time(g)){
-        g->step_timer = 0;
+    g->step_progress += dt/game_step_time(g);
+    if(g->step_progress >= 1.0){
+        g->step_progress = 0;
         game_step(g);
     }
 }
